@@ -1,0 +1,14 @@
+{
+  "yamlParses": true,
+  "localReferencesResolved": 51,
+  "uniqueOperations": 19,
+  "paths": 17,
+  "mcpAndA2aApplicationSchemasChecked": true,
+  "notRun": [
+    "full OpenAPI specification validator",
+    "TypeScript code generation",
+    "MCP/A2A SDK compatibility",
+    "runtime integration",
+    "external source verification"
+  ]
+}

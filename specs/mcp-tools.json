@@ -1,0 +1,267 @@
+{
+  "contractVersion": "2.2.0",
+  "status": "Application-level tool declarations; serve using a pinned standards-compliant MCP SDK. Not a standalone MCP wire specification.",
+  "authorization": "Server derives tenant/actor; resource ownership and scope checked per call; partner role cannot access fraud tools.",
+  "tools": [
+    {
+      "name": "get_policy_snapshot",
+      "description": "Read authorized policy version",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "policyId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "policyId"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "policyId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "carrierId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "effectiveTo": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "documentIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "policyId",
+          "version",
+          "carrierId",
+          "effectiveFrom",
+          "effectiveTo",
+          "documentIds"
+        ]
+      }
+    },
+    {
+      "name": "search_policy_clauses",
+      "description": "Search only the authorized governing policy snapshot",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "policyId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "policyVersion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "policyId",
+          "policyVersion",
+          "query"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "clauses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "clauseId": {
+                  "type": "string"
+                },
+                "documentVersion": {
+                  "type": "string"
+                },
+                "page": {
+                  "type": "integer"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "clauseId",
+                "documentVersion",
+                "page",
+                "text"
+              ]
+            }
+          }
+        },
+        "required": [
+          "clauses"
+        ]
+      }
+    },
+    {
+      "name": "get_claim_evidence",
+      "description": "Read metadata, not unrestricted download URLs",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "claimId": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "claimId"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "evidenceId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "status": {
+                  "enum": [
+                    "received",
+                    "scanning",
+                    "accepted",
+                    "rejected"
+                  ]
+                },
+                "sha256": {
+                  "type": "string"
+                },
+                "mediaType": {
+                  "type": "string"
+                },
+                "fileName": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "evidenceId",
+                "status"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      }
+    },
+    {
+      "name": "screen_claim_fraud",
+      "description": "Internal analytical assessment only, no decision mutation",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "claimId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "claimVersion": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "claimId",
+          "claimVersion"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "assessmentId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "claimId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          },
+          "signals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "evidenceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "code",
+                "evidenceIds"
+              ]
+            }
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "assessmentId",
+          "claimId",
+          "version",
+          "signals",
+          "limitations"
+        ]
+      }
+    }
+  ]
+}

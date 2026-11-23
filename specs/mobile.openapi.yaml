@@ -1,0 +1,1105 @@
+openapi: 3.1.0
+info:
+  title: Claims Copilot Mobile API
+  version: 2.2.0
+  description: Proposed portfolio contract. Synthetic data only. Server derives tenant
+    and actor from validated access token.
+servers:
+- url: http://localhost:8080/v1
+  description: Local development only
+security:
+- bearerAuth: []
+paths:
+  /policies:
+    get:
+      operationId: listPolicies
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PolicySnapshot'
+        default:
+          description: Problem details; codes and retry semantics in master specification.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /sessions:
+    post:
+      operationId: createSession
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 16
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        default:
+          description: Problem details; codes and retry semantics in master specification.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSession'
+  /sessions/{sessionId}:
+    get:
+      operationId: getSession
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema: &id001
+          type: string
+          minLength: 1
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        default:
+          description: Problem details; codes and retry semantics in master specification.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /sessions/{sessionId}/messages:
+    post:
+      operationId: postMessage
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema: *id001
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 16
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Session'
+        default:
+          description: Problem details; codes and retry semantics in master specification.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Answer'
+  /sessions/{sessionId}/evidence:
+    post:
+      operationId: uploadSessionEvidence
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema: *id001
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 16
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evidence'
+        default:
+          description: Problem details; codes and retry semantics in master specification.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                file:
+                  type: string
+                  format: binary
+                metadata:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    slotId: &id002
+                      type: string
+                    sha256:
+                      type: string
+                      pattern: ^[a-f0-9]{64}$
+                    source:
+                      enum:
+                      - camera
+                      - gallery
+                      - files
+                    capturedAt: &id003
+                      type: string
+                      format: date-time
+                  required:
+                  - slotId
+                  - sha256
+                  - source
+              required:
+              - file
+              - metadata
+            encoding:
+              metadata:
+                contentType: application/json
+  /claims/{claimId}/evidence:
+    post:
+      operationId: uploadClaimEvidence
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema: *id001
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 16
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evidence'
+        default:
+          description: Problem details; codes and retry semantics in master specification.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                file:
+                  type: string
+                  format: binary
+                metadata:
+                  type: object
+                  additionalProperties: false
+                  properties:
+                    slotId: *id002
+                    sha256:
+                      type: string
+                      pattern: ^[a-f0-9]{64}$
+                    source:
+                      enum:
+                      - camera
+                      - gallery
+                      - files
+                    capturedAt: *id003
+                  required:
+                  - slotId
+                  - sha256
+                  - source
+              required:
+              - file
+              - metadata
+            encoding:
+              metadata:
+                contentType: application/json
+  /sessions/{sessionId}/evidence/{evidenceId}:
+    get:
+      operationId: getSessionEvidence
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema: *id001
+      - name: evidenceId
+        in: path
+        required: true
+        schema: *id001
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evidence'
+        default:
+          description: Problem details; codes and retry semantics in master specification.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /claims/{claimId}/evidence/{evidenceId}:
+    get:
+      operationId: getClaimEvidence
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema: *id001
+      - name: evidenceId
+        in: path
+        required: true
+        schema: *id001
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evidence'
+        default:
+          description: Problem details; codes and retry semantics in master specification.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /claims:
+    post:
+      operationId: submitClaim
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 16
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Claim'
+        default:
+          description: Problem details; codes and retry semantics in master specification.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '200':
+          description: Stored successful submission replay
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Claim'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitClaim'
+    get:
+      operationId: listClaims
+      parameters:
+      - name: cursor
+        in: query
+        schema: *id002
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: sessionId
+        in: query
+        schema: *id002
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Claim'
+                  nextCursor:
+                    type:
+                    - string
+                    - 'null'
+                required:
+                - items
+                - nextCursor
+        default:
+          description: Problem details; codes and retry semantics in master specification.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /claims/{claimId}:
+    get:
+      operationId: getClaim
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema: *id001
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  claim:
+                    $ref: '#/components/schemas/Claim'
+                  timeline:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      properties:
+                        eventId: *id002
+                        title: *id002
+                        occurredAt: *id003
+                      required:
+                      - eventId
+                      - title
+                      - occurredAt
+                  evidence:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Evidence'
+                required:
+                - claim
+                - timeline
+                - evidence
+        default:
+          description: Problem details; codes and retry semantics in master specification.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /claims/{claimId}/outcome:
+    get:
+      operationId: getOutcome
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema: *id001
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resolution'
+        default:
+          description: Problem details; codes and retry semantics in master specification.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /claims/{claimId}/requests:
+    get:
+      operationId: listRequests
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema: *id001
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdjusterRequest'
+        default:
+          description: Problem details; codes and retry semantics in master specification.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /claims/{claimId}/requests/{requestId}/fulfill:
+    post:
+      operationId: fulfillRequest
+      parameters:
+      - name: claimId
+        in: path
+        required: true
+        schema: *id001
+      - name: requestId
+        in: path
+        required: true
+        schema: *id001
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 16
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdjusterRequest'
+        default:
+          description: Problem details; codes and retry semantics in master specification.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Fulfill'
+  /devices/{installationId}:
+    put:
+      operationId: registerDevice
+      parameters:
+      - name: installationId
+        in: path
+        required: true
+        schema: *id001
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 16
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        default:
+          description: Problem details; codes and retry semantics in master specification.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Device'
+    delete:
+      operationId: unregisterDevice
+      parameters:
+      - name: installationId
+        in: path
+        required: true
+        schema: *id001
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 16
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                properties:
+                  removed:
+                    type: boolean
+                required:
+                - removed
+        default:
+          description: Problem details; codes and retry semantics in master specification.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /notifications:
+    get:
+      operationId: listNotifications
+      parameters: []
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Notification'
+        default:
+          description: Problem details; codes and retry semantics in master specification.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /notifications/{notificationId}/read:
+    put:
+      operationId: markNotificationRead
+      parameters:
+      - name: notificationId
+        in: path
+        required: true
+        schema: *id001
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 16
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+        default:
+          description: Problem details; codes and retry semantics in master specification.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+  /sessions/{sessionId}/stream:
+    get:
+      operationId: streamSession
+      parameters:
+      - name: sessionId
+        in: path
+        required: true
+        schema: *id001
+      - name: Last-Event-ID
+        in: header
+        schema: *id002
+      responses:
+        '200':
+          description: 'SSE: id is ordered durable cursor; event is message.created;
+            data is an Envelope. Replay whole committed messages; token previews are
+            not durable. GET session recovers cursor expiration.'
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        default:
+          description: Problem details; codes and retry semantics in master specification.
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Problem:
+      type: object
+      additionalProperties: false
+      properties:
+        type: *id002
+        title: *id002
+        status:
+          type: integer
+        code: *id002
+        detail: *id002
+        traceId: *id002
+      required:
+      - type
+      - title
+      - status
+      - code
+    PolicySnapshot:
+      type: object
+      additionalProperties: false
+      properties:
+        policyId: *id001
+        version: *id001
+        carrierId: *id001
+        effectiveFrom: *id003
+        effectiveTo: *id003
+        documentIds:
+          type: array
+          items: *id002
+      required:
+      - policyId
+      - version
+      - carrierId
+      - effectiveFrom
+      - effectiveTo
+      - documentIds
+    Evidence:
+      type: object
+      additionalProperties: false
+      properties:
+        evidenceId: *id001
+        status:
+          enum:
+          - received
+          - scanning
+          - accepted
+          - rejected
+        sha256: *id002
+        mediaType: *id002
+        fileName: *id002
+      required:
+      - evidenceId
+      - status
+    Claim:
+      type: object
+      additionalProperties: false
+      properties:
+        claimId: *id001
+        sessionId: *id001
+        claimReference: *id001
+        status:
+          enum:
+          - processing
+          - adjuster_review
+          - needs_info
+          - resolved
+        version:
+          type: integer
+        createdAt: *id003
+      required:
+      - claimId
+      - sessionId
+      - claimReference
+      - status
+      - version
+      - createdAt
+    Assessment:
+      type: object
+      additionalProperties: false
+      properties:
+        assessmentId: *id001
+        claimId: *id001
+        version: *id001
+        signals:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              code: *id002
+              evidenceIds:
+                type: array
+                items: *id002
+            required:
+            - code
+            - evidenceIds
+        limitations:
+          type: array
+          items: *id002
+      required:
+      - assessmentId
+      - claimId
+      - version
+      - signals
+      - limitations
+    CreateSession:
+      type: object
+      additionalProperties: false
+      properties:
+        policyId: *id001
+        peril:
+          enum:
+          - fire
+          - wind_hail
+          - water_non_weather
+          - theft
+          - other
+        lossDate:
+          type: string
+          format: date
+        emergency:
+          type: boolean
+      required:
+      - policyId
+    Answer:
+      type: object
+      additionalProperties: false
+      properties:
+        clientTurnId: *id001
+        inReplyTo: *id001
+        text: *id002
+        slotId: *id002
+        value: {}
+      required:
+      - clientTurnId
+      - inReplyTo
+    SubmitClaim:
+      type: object
+      additionalProperties: false
+      properties:
+        sessionId: *id001
+        confirmedRevision:
+          type: integer
+        attested:
+          const: true
+        evidenceIds:
+          type: array
+          items: *id002
+      required:
+      - sessionId
+      - confirmedRevision
+      - attested
+      - evidenceIds
+    AdjusterRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        requestId: *id001
+        kind:
+          enum:
+          - evidence
+          - answer
+        title: *id002
+        state:
+          enum:
+          - open
+          - fulfilled
+          - cancelled
+        sessionId: *id001
+      required:
+      - requestId
+      - kind
+      - title
+      - state
+    Resolution:
+      type: object
+      additionalProperties: false
+      properties:
+        claimId: *id001
+        outcome:
+          enum:
+          - approved
+          - partially_approved
+          - denied
+        summary: *id002
+        citedClauses:
+          type: array
+          maxItems: 2
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              clauseId: *id002
+              excerpt: *id002
+              explanation: *id002
+            required:
+            - clauseId
+            - excerpt
+            - explanation
+        nextSteps:
+          type: array
+          items: *id002
+      required:
+      - claimId
+      - outcome
+      - summary
+      - citedClauses
+      - nextSteps
+    Fulfill:
+      type: object
+      additionalProperties: false
+      properties:
+        evidenceIds:
+          type: array
+          items: *id002
+        answerTurnIds:
+          type: array
+          items: *id002
+      required:
+      - evidenceIds
+      - answerTurnIds
+    Device:
+      type: object
+      additionalProperties: false
+      properties:
+        installationId: *id001
+        pushToken: *id002
+        platform:
+          enum:
+          - ios
+          - android
+        preferences:
+          type: object
+          additionalProperties: false
+          properties:
+            statusUpdates:
+              type: boolean
+            requests:
+              type: boolean
+            resolutions:
+              type: boolean
+          required:
+          - statusUpdates
+          - requests
+          - resolutions
+      required:
+      - installationId
+      - platform
+    Notification:
+      type: object
+      additionalProperties: false
+      properties:
+        notificationId: *id001
+        kind:
+          enum:
+          - status
+          - request
+          - resolution
+        claimId: *id001
+        requestId: *id002
+        createdAt: *id003
+        read:
+          type: boolean
+      required:
+      - notificationId
+      - kind
+      - claimId
+      - createdAt
+      - read
+    text:
+      type: object
+      additionalProperties: false
+      properties:
+        kind:
+          const: text
+        messageId: *id001
+        createdAt: *id003
+        text: *id002
+      required:
+      - kind
+      - messageId
+      - createdAt
+      - text
+    option_select:
+      type: object
+      additionalProperties: false
+      properties:
+        kind:
+          const: option_select
+        messageId: *id001
+        createdAt: *id003
+        slotId: *id002
+        options:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              id: *id002
+              label: *id002
+            required:
+            - id
+            - label
+      required:
+      - kind
+      - messageId
+      - createdAt
+      - slotId
+      - options
+    date_input:
+      type: object
+      additionalProperties: false
+      properties:
+        kind:
+          const: date_input
+        messageId: *id001
+        createdAt: *id003
+        slotId: *id002
+      required:
+      - kind
+      - messageId
+      - createdAt
+      - slotId
+    amount_input:
+      type: object
+      additionalProperties: false
+      properties:
+        kind:
+          const: amount_input
+        messageId: *id001
+        createdAt: *id003
+        slotId: *id002
+        currency:
+          const: USD
+      required:
+      - kind
+      - messageId
+      - createdAt
+      - slotId
+      - currency
+    evidence_request:
+      type: object
+      additionalProperties: false
+      properties:
+        kind:
+          const: evidence_request
+        messageId: *id001
+        createdAt: *id003
+        slots:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            properties:
+              slotId: *id002
+              label: *id002
+              required:
+                type: boolean
+            required:
+            - slotId
+            - label
+            - required
+      required:
+      - kind
+      - messageId
+      - createdAt
+      - slots
+    summary_card:
+      type: object
+      additionalProperties: false
+      properties:
+        kind:
+          const: summary_card
+        messageId: *id001
+        createdAt: *id003
+        revision:
+          type: integer
+        slots:
+          type: object
+        attestationText: *id002
+      required:
+      - kind
+      - messageId
+      - createdAt
+      - revision
+      - slots
+      - attestationText
+    handoff_notice:
+      type: object
+      additionalProperties: false
+      properties:
+        kind:
+          const: handoff_notice
+        messageId: *id001
+        createdAt: *id003
+        text: *id002
+      required:
+      - kind
+      - messageId
+      - createdAt
+      - text
+    Envelope:
+      oneOf:
+      - $ref: '#/components/schemas/text'
+      - $ref: '#/components/schemas/option_select'
+      - $ref: '#/components/schemas/date_input'
+      - $ref: '#/components/schemas/amount_input'
+      - $ref: '#/components/schemas/evidence_request'
+      - $ref: '#/components/schemas/summary_card'
+      - $ref: '#/components/schemas/handoff_notice'
+      discriminator:
+        propertyName: kind
+        mapping:
+          text: '#/components/schemas/text'
+          option_select: '#/components/schemas/option_select'
+          date_input: '#/components/schemas/date_input'
+          amount_input: '#/components/schemas/amount_input'
+          evidence_request: '#/components/schemas/evidence_request'
+          summary_card: '#/components/schemas/summary_card'
+          handoff_notice: '#/components/schemas/handoff_notice'
+    Session:
+      type: object
+      additionalProperties: false
+      properties:
+        sessionId: *id001
+        policyId: *id001
+        revision:
+          type: integer
+        state:
+          enum:
+          - intake
+          - ready
+          - submitted
+          - expired
+        messages:
+          type: array
+          items:
+            oneOf:
+            - $ref: '#/components/schemas/Envelope'
+            - type: object
+              additionalProperties: false
+              properties:
+                kind:
+                  const: user
+                messageId: *id001
+                clientTurnId: *id001
+                text: *id002
+                createdAt: *id003
+              required:
+              - kind
+              - messageId
+              - clientTurnId
+              - text
+              - createdAt
+        lastEventId: *id002
+        requiredEvidenceIds:
+          type: array
+          items: *id002
+      required:
+      - sessionId
+      - policyId
+      - revision
+      - state
+      - messages
+      - lastEventId

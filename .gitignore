@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+
+# Database & artifacts
+*.db
+*.sqlite
+.pytest_cache/
+.coverage
+htmlcov/
+test_claims.db
+test_suite.db
+claims_copilot.db
+
+# OS & IDE
+.DS_Store
+*.swp
+.expo/
+.idea/
+.vscode/

@@ -1,0 +1,59 @@
+{
+  "tenant_id": "carrier_a",
+  "name": "Apex Mutual Insurance",
+  "branding": {
+    "primary_color": "#1A56DB",
+    "logo_url": "https://assets.apexmutual.example.com/logo.png"
+  },
+  "users": [
+    {
+      "actor_id": "usr_a1_claimant",
+      "role": "claimant",
+      "name": "Alice Adams",
+      "email": "alice.adams@example.com"
+    },
+    {
+      "actor_id": "usr_a2_claimant",
+      "role": "claimant",
+      "name": "Alan Archer",
+      "email": "alan.archer@example.com"
+    },
+    {
+      "actor_id": "adj_a_staff",
+      "role": "adjuster",
+      "name": "Aaron Adjuster",
+      "email": "aaron.adjuster@apexmutual.example.com"
+    }
+  ],
+  "policies": [
+    {
+      "policy_id": "POL-A-HO3-001",
+      "version": "2024.1",
+      "carrier_id": "carrier_a",
+      "effective_from": "2024-01-01T00:00:00Z",
+      "effective_to": "2025-01-01T00:00:00Z",
+      "document_ids": [
+        "DOC-A-HO3-DEC-001",
+        "DOC-A-HO3-JACKET-001"
+      ],
+      "coverage": {
+        "dwelling": 350000,
+        "other_structures": 35000,
+        "personal_property": 175000,
+        "loss_of_use": 70000,
+        "deductible": 1000
+      },
+      "perils": [
+        "fire",
+        "wind_hail",
+        "water_non_weather",
+        "theft",
+        "other"
+      ]
+    }
+  ],
+  "thresholds": {
+    "auto_triage_max_amount": 5000,
+    "fast_track_deductible_limit": 1500
+  }
+}

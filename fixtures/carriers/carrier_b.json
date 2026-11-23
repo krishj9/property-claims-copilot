@@ -1,0 +1,53 @@
+{
+  "tenant_id": "carrier_b",
+  "name": "Beacon Shield P&C",
+  "branding": {
+    "primary_color": "#0E7490",
+    "logo_url": "https://assets.beaconshield.example.com/logo.png"
+  },
+  "users": [
+    {
+      "actor_id": "usr_b1_claimant",
+      "role": "claimant",
+      "name": "Bob Brown",
+      "email": "bob.brown@example.com"
+    },
+    {
+      "actor_id": "adj_b_staff",
+      "role": "adjuster",
+      "name": "Betty Adjuster",
+      "email": "betty.adjuster@beaconshield.example.com"
+    }
+  ],
+  "policies": [
+    {
+      "policy_id": "POL-B-HO3-002",
+      "version": "2024.2",
+      "carrier_id": "carrier_b",
+      "effective_from": "2024-06-01T00:00:00Z",
+      "effective_to": "2025-06-01T00:00:00Z",
+      "document_ids": [
+        "DOC-B-HO3-DEC-002",
+        "DOC-B-HO3-JACKET-002"
+      ],
+      "coverage": {
+        "dwelling": 500000,
+        "other_structures": 50000,
+        "personal_property": 250000,
+        "loss_of_use": 100000,
+        "deductible": 2500
+      },
+      "perils": [
+        "fire",
+        "wind_hail",
+        "water_non_weather",
+        "theft",
+        "other"
+      ]
+    }
+  ],
+  "thresholds": {
+    "auto_triage_max_amount": 7500,
+    "fast_track_deductible_limit": 2500
+  }
+}

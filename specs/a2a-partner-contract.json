@@ -1,0 +1,157 @@
+{
+  "contractVersion": "2.2.0",
+  "status": "Application payload schemas and requirements, not an Agent Card or replacement A2A protocol schema. Generate Agent Card with pinned SDK before integration.",
+  "skill": {
+    "id": "inspect_property_evidence",
+    "description": "Assess supplied evidence and return observations, missing information and limitations; no coverage or fraud verdict."
+  },
+  "requestSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "delegationId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "schemaVersion": {
+        "const": "2.2.0"
+      },
+      "claimReference": {
+        "type": "string",
+        "minLength": 1
+      },
+      "claimRevision": {
+        "type": "string",
+        "minLength": 1
+      },
+      "instructions": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "evidence": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "evidenceId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "accessReference": {
+              "type": "string",
+              "minLength": 1
+            },
+            "expiresAt": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "sha256": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "evidenceId",
+            "accessReference",
+            "expiresAt",
+            "sha256"
+          ]
+        }
+      }
+    },
+    "required": [
+      "delegationId",
+      "schemaVersion",
+      "claimReference",
+      "claimRevision",
+      "instructions",
+      "evidence"
+    ]
+  },
+  "reportSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "reportId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "schemaVersion": {
+        "const": "2.2.0"
+      },
+      "delegationId": {
+        "type": "string",
+        "minLength": 1
+      },
+      "claimRevision": {
+        "type": "string",
+        "minLength": 1
+      },
+      "revision": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "observations": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "evidenceIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "text",
+            "evidenceIds"
+          ]
+        }
+      },
+      "missingInformation": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "limitations": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "createdAt": {
+        "type": "string",
+        "format": "date-time"
+      }
+    },
+    "required": [
+      "reportId",
+      "schemaVersion",
+      "delegationId",
+      "claimRevision",
+      "revision",
+      "observations",
+      "missingInformation",
+      "limitations",
+      "createdAt"
+    ]
+  },
+  "requirements": [
+    "Partner is allowlisted and authenticated; no arbitrary callback/download URLs.",
+    "Access references redeemed by partner identity with claim-scoped authorization; not bearer secrets in logs.",
+    "Persist standard A2A task ID separately from business delegationId and claimId.",
+    "Map active tasks to awaiting-partner; input-needed to human-reviewed request; completed report to validation then pending review; failure/rejection/cancellation/timeout to review. Bind exact SDK states at protocol pinning.",
+    "MVP does not support partner authorization challenges: stop and escalate, do not auto-consent.",
+    "Deduplicate by partner identity, task, reportId and revision; verify hash and all evidence ownership.",
+    "120-second demo timeout; late reports append evidence but cannot silently alter approved outcome.",
+    "Use pull status fallback; optional push only through authenticated allowlisted endpoints.",
+    "Validate against reportSchema, reject unexpected artifact MIME/schema; text is untrusted.",
+    "Test duplicate/late completions, expired access, foreign tenant, cancellation, malformed report and malicious instructions."
+  ]
+}
