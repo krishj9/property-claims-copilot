@@ -1,0 +1,53 @@
+{
+  "doc_id": "DOC-B-HO3-JACKET-002",
+  "doc_type": "base",
+  "precedence_rank": 10,
+  "policy_id": "POL-B-HO3-002",
+  "policy_version": "2024.2",
+  "effective_from": "2024-06-01T00:00:00Z",
+  "effective_to": "2025-06-01T00:00:00Z",
+  "clauses": [
+    {
+      "section": "SEC-I-COV-A",
+      "page": 2,
+      "heading": "Coverage A — Residential Building",
+      "text": "We insure the principal residential building situated on the premises described in the Declarations.",
+      "overrides_clause_ids": []
+    },
+    {
+      "section": "SEC-I-COV-B",
+      "page": 2,
+      "heading": "Coverage B — Appurtenant Private Structures",
+      "text": "We insure appurtenant private structures on the premises separated from the main dwelling by clear space. Appurtenant structure is a classification of insured property, not a covered peril. Direct physical loss must result from a covered peril.",
+      "overrides_clause_ids": []
+    },
+    {
+      "section": "SEC-I-COV-C",
+      "page": 3,
+      "heading": "Coverage C — Personal Possessions",
+      "text": "We cover personal property usual to the occupancy of a residential dwelling owned or used by an insured.",
+      "overrides_clause_ids": []
+    },
+    {
+      "section": "SEC-I-PERILS",
+      "page": 4,
+      "heading": "Covered Causes of Loss",
+      "text": "Direct physical loss to covered property caused by: Fire, Lightning, Windstorm, Hail, Explosion, Theft, and Sudden and Accidental Tearing Apart or Cracking of a steam or hot water heating system or plumbing appliance.",
+      "overrides_clause_ids": []
+    },
+    {
+      "section": "SEC-I-EXCL-WATER",
+      "page": 5,
+      "heading": "Water Damage Exclusions",
+      "text": "We do NOT cover any loss caused by: 1. Flood, surface run-off, tidal wave, or water accumulation. 2. Water which backs up through sewers or drains or overflows from a sump basin, whether caused by mechanical failure, heavy precipitation, or utility outage. This base exclusion is absolute unless a specific Water Backup addendum is purchased.",
+      "overrides_clause_ids": []
+    },
+    {
+      "section": "SEC-I-LOSS-SETTLE",
+      "page": 7,
+      "heading": "Loss Settlement Provisions",
+      "text": "Covered property losses to buildings under Coverage A and B are settled at Replacement Cost without deduction for depreciation, subject to policy deductible and maximum policy limits, unless an endorsement modifies settlement terms.",
+      "overrides_clause_ids": []
+    }
+  ]
+}

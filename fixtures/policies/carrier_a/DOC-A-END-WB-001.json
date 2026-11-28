@@ -1,0 +1,20 @@
+{
+  "doc_id": "DOC-A-END-WB-001",
+  "doc_type": "endorsement",
+  "precedence_rank": 100,
+  "policy_id": "POL-A-HO3-001",
+  "policy_version": "2024.1",
+  "effective_from": "2024-01-01T00:00:00Z",
+  "effective_to": "2025-01-01T00:00:00Z",
+  "clauses": [
+    {
+      "section": "END-WB-01",
+      "page": 1,
+      "heading": "Water Backup and Sump Overflow Endorsement",
+      "text": "THIS ENDORSEMENT CHANGES THE POLICY. PLEASE READ IT CAREFULLY. For the additional premium charged, Section I — Water Damage Exclusions item (b) (water backing up through sewers or drains or overflowing from a sump or sump pump) is deleted. We will pay up to the special sublimit of $10,000 for direct physical loss to covered property under Coverage A, B, or C caused by water or water-borne material which backs up through sewers or drains or overflows from a sump pump. This endorsement does not cover flood or surface water.",
+      "overrides_clause_ids": [
+        "carrier_a:2024.1:SEC-I-EXCL-WATER:6"
+      ]
+    }
+  ]
+}

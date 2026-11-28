@@ -1,0 +1,25 @@
+{
+  "doc_id": "DOC-B-HO3-DEC-002",
+  "doc_type": "declarations",
+  "precedence_rank": 50,
+  "policy_id": "POL-B-HO3-002",
+  "policy_version": "2024.2",
+  "effective_from": "2024-06-01T00:00:00Z",
+  "effective_to": "2025-06-01T00:00:00Z",
+  "clauses": [
+    {
+      "section": "DEC-LIMITS",
+      "page": 1,
+      "heading": "Coverage Limits and Deductibles",
+      "text": "Dwelling (Coverage A): $500,000. Other Structures (Coverage B): $50,000. Personal Property (Coverage C): $250,000. Loss of Use (Coverage D): $100,000. Policy Deductible: $2,500 per occurrence. Other structures is an insurable property category, not an independent peril.",
+      "overrides_clause_ids": []
+    },
+    {
+      "section": "DEC-ENDORSEMENTS",
+      "page": 1,
+      "heading": "Schedule of Attached Endorsements",
+      "text": "Attached Endorsements: Endorsement DOC-B-END-ROOF-ACV-002 (Roof Surface Actual Cash Value Endorsement) is attached and in force. No water backup or flood endorsements are attached to this policy.",
+      "overrides_clause_ids": []
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-.PHONY: all validate-contracts test-backend test-mobile test dev clean
+.PHONY: all validate-contracts test-backend test-mobile test eval-rag eval-fraud test-gate2 dev clean
 
 PYTHON ?= ./backend/.venv/bin/python
 
@@ -13,7 +13,15 @@ test-backend:
 test-mobile:
 	cd mobile && npx tsc --noEmit && npm test
 
+eval-rag:
+	cd backend && uv run python scripts/run_rag_evals.py
+
+eval-fraud:
+	cd backend && uv run python scripts/run_fraud_evals.py
+
 test: validate-contracts test-backend test-mobile
+
+test-gate2: test eval-rag eval-fraud
 
 dev:
 	docker compose up -d

@@ -1,0 +1,67 @@
+{
+  "doc_id": "DOC-A-HO3-JACKET-001",
+  "doc_type": "base",
+  "precedence_rank": 10,
+  "policy_id": "POL-A-HO3-001",
+  "policy_version": "2024.1",
+  "effective_from": "2024-01-01T00:00:00Z",
+  "effective_to": "2025-01-01T00:00:00Z",
+  "clauses": [
+    {
+      "section": "SEC-I-COV-A",
+      "page": 2,
+      "heading": "Coverage A — Dwelling",
+      "text": "We cover the dwelling on the residence premises shown in the Declarations used principally as a private residence, including structures attached to the dwelling and building materials located on the premises for use in construction.",
+      "overrides_clause_ids": []
+    },
+    {
+      "section": "SEC-I-COV-B",
+      "page": 2,
+      "heading": "Coverage B — Other Structures",
+      "text": "We cover other structures on the residence premises set apart from the dwelling by clear space. This includes detached garages, sheds, fences, and swimming pools. Other structures is a property coverage category, not an insured peril. Coverage applies only if loss is caused by an insured peril.",
+      "overrides_clause_ids": []
+    },
+    {
+      "section": "SEC-I-COV-C",
+      "page": 3,
+      "heading": "Coverage C — Personal Property",
+      "text": "We cover personal property owned or used by an insured while it is anywhere in the world. Special limits of liability apply to certain categories including jewelry ($1,500), firearms ($2,500), and silverware ($2,500).",
+      "overrides_clause_ids": []
+    },
+    {
+      "section": "SEC-I-COV-D",
+      "page": 3,
+      "heading": "Coverage D — Loss of Use",
+      "text": "If a loss covered under Section I makes the residence premises not fit to live in, we cover necessary increase in living expenses incurred by you so that your household can maintain its normal standard of living.",
+      "overrides_clause_ids": []
+    },
+    {
+      "section": "SEC-I-PERILS",
+      "page": 4,
+      "heading": "Section I — Perils Insured Against",
+      "text": "We insure against direct physical loss to property described in Coverages A, B, and C caused by any of the following perils: 1. Fire or Lightning. 2. Windstorm or Hail. 3. Explosion. 4. Riot or Civil Commotion. 5. Aircraft. 6. Vehicles. 7. Smoke. 8. Vandalism or Malicious Mischief. 9. Theft. 10. Falling Objects. 11. Weight of Ice, Snow, or Sleet. 12. Accidental Discharge or Overflow of Water or Steam from within a plumbing, heating, air conditioning or automatic fire protective sprinkler system.",
+      "overrides_clause_ids": []
+    },
+    {
+      "section": "SEC-I-EXCL-WATER",
+      "page": 6,
+      "heading": "Section I — Water Damage Exclusions",
+      "text": "We do not insure for loss caused directly or indirectly by any of the following: (a) Flood, surface water, waves, tidal water, storm surge, or overflow of any body of water. Coverage for flood requires a separate National Flood Insurance Program (NFIP) or flood policy. (b) Water or water-borne material which backs up through sewers or drains or which overflows or is discharged from a sump, sump pump, or related equipment.",
+      "overrides_clause_ids": []
+    },
+    {
+      "section": "SEC-I-EXCL-EARTH",
+      "page": 6,
+      "heading": "Section I — Earth Movement Exclusions",
+      "text": "We do not insure for loss caused directly or indirectly by earth movement, earthquake, landslide, mudflow, sinkhole collapse, or subsidence.",
+      "overrides_clause_ids": []
+    },
+    {
+      "section": "SEC-I-COND",
+      "page": 8,
+      "heading": "Section I — Conditions and Duties After Loss",
+      "text": "In case of a loss to covered property, you must: (a) Give prompt notice to us or our agent. (b) Protect the property from further damage and make reasonable and necessary repairs. (c) Prepare an inventory of damaged personal property showing the quantity, description, actual cash value, and amount of loss.",
+      "overrides_clause_ids": []
+    }
+  ]
+}

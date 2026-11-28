@@ -28,7 +28,8 @@
       "effective_to": "2025-06-01T00:00:00Z",
       "document_ids": [
         "DOC-B-HO3-DEC-002",
-        "DOC-B-HO3-JACKET-002"
+        "DOC-B-HO3-JACKET-002",
+        "DOC-B-END-ROOF-ACV-002"
       ],
       "coverage": {
         "dwelling": 500000,

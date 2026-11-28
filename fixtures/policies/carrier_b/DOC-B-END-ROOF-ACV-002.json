@@ -1,0 +1,20 @@
+{
+  "doc_id": "DOC-B-END-ROOF-ACV-002",
+  "doc_type": "endorsement",
+  "precedence_rank": 100,
+  "policy_id": "POL-B-HO3-002",
+  "policy_version": "2024.2",
+  "effective_from": "2024-06-01T00:00:00Z",
+  "effective_to": "2025-06-01T00:00:00Z",
+  "clauses": [
+    {
+      "section": "END-ROOF-ACV-02",
+      "page": 1,
+      "heading": "Roof Surface Actual Cash Value Endorsement",
+      "text": "THIS ENDORSEMENT CHANGES THE POLICY. PLEASE READ IT CAREFULLY. Loss Settlement provision under Section I is modified: for roof surfacing damaged by windstorm or hail, if the age of the roof exceeds 10 years at the time of loss, settlement will be on an Actual Cash Value (ACV) basis, deducting depreciation. Replacement cost settlement does not apply to roof surfaces older than 10 years.",
+      "overrides_clause_ids": [
+        "carrier_b:2024.2:SEC-I-LOSS-SETTLE:7"
+      ]
+    }
+  ]
+}

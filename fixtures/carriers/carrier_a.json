@@ -34,7 +34,8 @@
       "effective_to": "2025-01-01T00:00:00Z",
       "document_ids": [
         "DOC-A-HO3-DEC-001",
-        "DOC-A-HO3-JACKET-001"
+        "DOC-A-HO3-JACKET-001",
+        "DOC-A-END-WB-001"
       ],
       "coverage": {
         "dwelling": 350000,
