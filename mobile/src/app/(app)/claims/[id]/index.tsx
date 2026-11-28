@@ -17,11 +17,26 @@ export default function ClaimDetailScreen() {
 
   const claim = claimDetail?.claim;
 
+  const formatStatus = (status?: string) => {
+    switch (status) {
+      case 'processing':
+        return 'Processing Analysis';
+      case 'adjuster_review':
+        return 'Under Adjuster Review';
+      case 'needs_info':
+        return 'Information Needed';
+      case 'resolved':
+        return 'Resolved';
+      default:
+        return status ? status.replace('_', ' ') : 'Processing';
+    }
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.title}>Claim {claim?.claimReference || claimId}</Text>
-        <Text style={styles.statusBadge}>Status: {claim?.status || 'Processing'}</Text>
+        <Text style={styles.statusBadge}>Status: {formatStatus(claim?.status)}</Text>
       </View>
 
       {/* Outcome link if resolved */}
