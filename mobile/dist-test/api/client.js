@@ -23,7 +23,7 @@ var __importStar = (this && this.__importStar) || function (mod) {
     return result;
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.devSignIn = exports.apiClient = exports.setCurrentAccount = exports.getCurrentAccount = exports.clearAuthToken = exports.setAuthToken = exports.getAuthToken = void 0;
+exports.devSignIn = exports.apiClient = exports.setCurrentAccount = exports.getCurrentAccount = exports.clearAuthToken = exports.setAuthToken = exports.getAuthToken = exports.subscribeAuth = void 0;
 const client_1 = require("./generated/client");
 const TOKEN_KEY = 'claims_copilot_auth_token';
 const ACCOUNT_KEY = 'claims_copilot_current_account';
@@ -41,6 +41,24 @@ async function getSecureStore() {
         }
     }
     return secureStoreModule;
+}
+const authListeners = new Set();
+function subscribeAuth(listener) {
+    authListeners.add(listener);
+    return () => {
+        authListeners.delete(listener);
+    };
+}
+exports.subscribeAuth = subscribeAuth;
+function notifyAuthChange(account) {
+    for (const listener of authListeners) {
+        try {
+            listener(account);
+        }
+        catch {
+            // ignore
+        }
+    }
 }
 async function getAuthToken() {
     const store = await getSecureStore();
@@ -81,6 +99,7 @@ async function clearAuthToken() {
     }
     memoryStore.delete(TOKEN_KEY);
     memoryStore.delete(ACCOUNT_KEY);
+    notifyAuthChange(null);
 }
 exports.clearAuthToken = clearAuthToken;
 async function getCurrentAccount() {
@@ -138,6 +157,7 @@ async function devSignIn(tenantId, actorId) {
         email: data.email,
     };
     await setCurrentAccount(account);
+    notifyAuthChange(account);
     return account;
 }
 exports.devSignIn = devSignIn;

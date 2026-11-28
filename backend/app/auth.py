@@ -3,8 +3,11 @@ import jwt
 from typing import Optional
 from pydantic import BaseModel
 from fastapi import Header, Depends
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
 from app.config import get_settings
+
+security_bearer = HTTPBearer(auto_error=False)
 
 class TenantContext(BaseModel):
     tenant_id: str
@@ -48,9 +51,16 @@ def create_dev_token(
     return jwt.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
 
 async def get_current_tenant_context(
+    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security_bearer),
     authorization: Optional[str] = Header(None, alias="Authorization"),
 ) -> TenantContext:
-    if not authorization or not authorization.startswith("Bearer "):
+    token: Optional[str] = None
+    if credentials and credentials.scheme.lower() == "bearer":
+        token = credentials.credentials
+    elif authorization and authorization.startswith("Bearer "):
+        token = authorization.split(" ", 1)[1].strip()
+
+    if not token:
         raise ProblemException(
             status=401,
             code="UNAUTHORIZED",
@@ -58,7 +68,6 @@ async def get_current_tenant_context(
             detail="Missing or malformed Authorization header with Bearer token",
             headers={"WWW-Authenticate": "Bearer"},
         )
-    token = authorization.split(" ", 1)[1].strip()
     settings = get_settings()
     try:
         payload = jwt.decode(

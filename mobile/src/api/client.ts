@@ -25,6 +25,26 @@ export interface CurrentAccount {
   email: string;
 }
 
+type AuthListener = (account: CurrentAccount | null) => void;
+const authListeners = new Set<AuthListener>();
+
+export function subscribeAuth(listener: AuthListener): () => void {
+  authListeners.add(listener);
+  return () => {
+    authListeners.delete(listener);
+  };
+}
+
+function notifyAuthChange(account: CurrentAccount | null): void {
+  for (const listener of authListeners) {
+    try {
+      listener(account);
+    } catch {
+      // ignore
+    }
+  }
+}
+
 export async function getAuthToken(): Promise<string | null> {
   const store = await getSecureStore();
   if (store) {
@@ -61,6 +81,7 @@ export async function clearAuthToken(): Promise<void> {
   }
   memoryStore.delete(TOKEN_KEY);
   memoryStore.delete(ACCOUNT_KEY);
+  notifyAuthChange(null);
 }
 
 export async function getCurrentAccount(): Promise<CurrentAccount | null> {
@@ -120,5 +141,6 @@ export async function devSignIn(tenantId: string, actorId: string): Promise<Curr
     email: data.email,
   };
   await setCurrentAccount(account);
+  notifyAuthChange(account);
   return account;
 }

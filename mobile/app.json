@@ -16,8 +16,7 @@
     },
     "plugins": [
       "expo-router",
-      "expo-secure-store",
-      "expo-sqlite"
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true

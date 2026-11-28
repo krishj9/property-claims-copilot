@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { getCurrentAccount } from '../api/client';
+import { getCurrentAccount, subscribeAuth } from '../api/client';
 import { outboxDispatcher } from '../outbox/dispatcher';
 
 const queryClient = new QueryClient();
@@ -23,6 +23,18 @@ export default function RootLayout() {
       }
     }
     checkAuth();
+
+    const unsubscribe = subscribeAuth((account) => {
+      if (account) {
+        setIsAuthenticated(true);
+        outboxDispatcher.start(account.actorId);
+      } else {
+        setIsAuthenticated(false);
+        outboxDispatcher.stop();
+      }
+    });
+
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
