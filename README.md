@@ -1,6 +1,14 @@
-# Claims Copilot (Milestone 1 / Gate 1)
+# Claims Copilot (Gates 1–4: GREEN)
 
-Claims Copilot is a multi-tenant, agentic insurance claims processing platform designed for property insurance intake, evidence handling, idempotent claim submission, and human adjuster adjudication.
+Claims Copilot is a multi-tenant, agentic property insurance claims processing platform combining **Policy-Grounded Hybrid RAG**, **3-Tier Predictive Fraud Screening**, **LangGraph Orchestration**, **MCP Tools & Simulated A2A Inspection Partner**, **Offline-First Mobile App**, and **Mandatory Human Adjuster Approval**.
+
+## Interactive Architecture & Design Presentation
+
+Explore the beginner-friendly visual slide deck explaining the system architecture, RAG, fraud ML, MCP/A2A, offline resilience, and local 16GB Mac setup:
+
+- **GitHub Pages (Live Presentation)**: [https://krishj9.github.io/property-claims-copilot/](https://krishj9.github.io/property-claims-copilot/) *(enable once in GitHub Repo Settings → Pages → Deploy from `main` branch `/docs` folder)*
+- **Instant GitHub HTML Preview**: [View Live Slide Deck via HTMLPreview](https://htmlpreview.github.io/?https://github.com/krishj9/property-claims-copilot/blob/main/docs/index.html)
+- **Local / Source File**: [docs/index.html](docs/index.html) *(100% self-contained — double-click to open in any browser)*
 
 > [!NOTE]
 > **Deployment with `deploy-release` skill**:
@@ -217,6 +225,6 @@ TEST_DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/claims_c
 ### 7. Phase Gates Status
 
 For full verification records, test metrics, and safety invariant audits, refer to:
-- [specs/gates.md](specs/gates.md) — Gate 1 Exit Audit: **GREEN**
+- [specs/gates.md](specs/gates.md) — **Gates 1, 2, 3 & 4 Exit Audits: ALL GREEN** (`make test-gate4`)
 - [specs/master-spec.md](specs/master-spec.md) — System Architecture & Delivery Gates
-- [specs/MILESTONE_1_PLAN.md](specs/MILESTONE_1_PLAN.md) — Vertical Slice Plan
+- [docs/DEPLOYMENT_RUNBOOK.md](docs/DEPLOYMENT_RUNBOOK.md) — Local 16GB Mac (Ollama/LiteLLM) & Locked-Down GCP Deployment Guide
