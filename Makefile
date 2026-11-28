@@ -1,4 +1,4 @@
-.PHONY: all validate-contracts test-backend test-mobile test eval-rag eval-fraud test-gate2 dev clean
+.PHONY: all validate-contracts test-backend test-mobile test eval-rag eval-fraud test-gate2 test-mcp test-a2a test-gate3 eval-100 security-preflight test-gate4 dev clean
 
 PYTHON ?= ./backend/.venv/bin/python
 
@@ -19,9 +19,25 @@ eval-rag:
 eval-fraud:
 	cd backend && uv run python scripts/run_fraud_evals.py
 
+test-mcp:
+	cd backend && uv run pytest tests/mcp/ -v
+
+test-a2a:
+	cd backend && uv run pytest tests/a2a/ -v
+
+eval-100:
+	cd backend && uv run python scripts/run_100_claim_evals.py
+
+security-preflight:
+	$(PYTHON) scripts/security_preflight.py
+
 test: validate-contracts test-backend test-mobile
 
 test-gate2: test eval-rag eval-fraud
+
+test-gate3: test-gate2 test-mcp test-a2a
+
+test-gate4: test-gate3 eval-100 security-preflight
 
 dev:
 	docker compose up -d

@@ -23,7 +23,7 @@ var __importStar = (this && this.__importStar) || function (mod) {
     return result;
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.clearAccountOutbox = exports.markOutboxItemCompleted = exports.updateOutboxItemStatus = exports.getOutboxItem = exports.getAccountOutboxItems = exports.enqueueClaimSubmission = exports.getOutboxDb = exports.setOutboxDb = void 0;
+exports.clearAccountOutbox = exports.markOutboxItemCompleted = exports.recordOutboxFailure = exports.updateOutboxItemStatus = exports.getOutboxItem = exports.getAccountOutboxItems = exports.enqueueClaimSubmission = exports.getOutboxDb = exports.setOutboxDb = void 0;
 let dbInstance = null;
 function setOutboxDb(db) {
     dbInstance = db;
@@ -43,6 +43,8 @@ async function getOutboxDb() {
         session_id TEXT NOT NULL,
         payload_json TEXT NOT NULL,
         status TEXT NOT NULL DEFAULT 'pending',
+        attempts INTEGER NOT NULL DEFAULT 0,
+        last_error_code TEXT,
         server_claim_id TEXT,
         created_at TEXT NOT NULL
       );
@@ -83,6 +85,17 @@ async function updateOutboxItemStatus(id, status, serverClaimId) {
     await db.runAsync(`UPDATE outbox_items SET status = ?, server_claim_id = ? WHERE id = ?;`, [status, serverClaimId || null, id]);
 }
 exports.updateOutboxItemStatus = updateOutboxItemStatus;
+async function recordOutboxFailure(id, status, attempts, errorCode) {
+    const db = await getOutboxDb();
+    try {
+        await db.runAsync(`UPDATE outbox_items SET status = ?, attempts = ?, last_error_code = ? WHERE id = ?;`, [status, attempts, errorCode || null, id]);
+    }
+    catch {
+        // Backwards-compatible fallback for older test schemas without attempts column
+        await updateOutboxItemStatus(id, status);
+    }
+}
+exports.recordOutboxFailure = recordOutboxFailure;
 async function markOutboxItemCompleted(id, serverClaimId, localId, accountId) {
     const db = await getOutboxDb();
     await db.withTransactionAsync(async () => {

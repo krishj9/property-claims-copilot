@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import ProblemException, TenantContext
 from app.config import get_settings
-from app.db.models import Claim, EvidenceItem, IntakeSession
+from app.db.models import AuditLog, Claim, EvidenceItem, IntakeSession
 from app.services.constants import EVIDENCE_TTL_DAYS
 
 settings = get_settings()
@@ -270,7 +270,7 @@ class EvidenceService:
         sha256: str,
     ) -> Dict[str, Any]:
         claim = await EvidenceService._owned_claim(db, ctx, claim_id, allow_adjuster=False)
-        return await EvidenceService._ingest(
+        view = await EvidenceService._ingest(
             db,
             ctx,
             session_id=claim.session_id,
@@ -281,6 +281,41 @@ class EvidenceService:
             filename=filename,
             declared_type=content_type,
         )
+        # Material new accepted evidence bumps claim.version and invalidates stale approval (§6)
+        if view["status"] == "accepted":
+            prev_version = claim.version
+            was_resolved = claim.status == "resolved"
+            claim.version = prev_version + 1
+            if was_resolved:
+                claim.status = "adjuster_review"
+            db.add(
+                AuditLog(
+                    audit_id=f"aud_{uuid.uuid4().hex[:12]}",
+                    tenant_id=ctx.tenant_id,
+                    actor_id=ctx.actor_id,
+                    actor_type="user",
+                    claim_id=claim.claim_id,
+                    run_id=None,
+                    event_type=(
+                        "claim.approval_invalidated_new_evidence"
+                        if was_resolved
+                        else "claim.evidence_appended"
+                    ),
+                    versions={
+                        "previous_version": prev_version,
+                        "claim_version": claim.version,
+                        "evidence_id": view["evidenceId"],
+                    },
+                    decision="adjuster_review" if was_resolved else claim.status,
+                    override_reason=(
+                        "Material new evidence invalidated stale human approval; re-review required."
+                        if was_resolved
+                        else None
+                    ),
+                )
+            )
+            await db.flush()
+        return view
 
     @staticmethod
     async def get_claim_evidence(

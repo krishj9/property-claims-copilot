@@ -23,6 +23,16 @@ class Settings(BaseSettings):
         default=str(Path(__file__).resolve().parents[2] / "fixtures" / "carriers")
     )
 
+    # Gate 4: Pluggable LLM / Embedding Provider & Guardrails
+    llm_provider: str = Field(default="mock")  # mock | ollama | litellm | gcp_vertex
+    llm_base_url: str = Field(default="http://localhost:11434")
+    llm_api_key: str = Field(default="")
+    llm_model: str = Field(default="gemma4")
+    embedding_model: str = Field(default="bge-small-en-v1.5")
+    llm_timeout_seconds: float = Field(default=60.0)
+    max_claim_model_cost_usd: float = Field(default=0.15)
+    guardrail_mode: str = Field(default="builtin")  # builtin | llm_guard | gcp_model_armor
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 @lru_cache()

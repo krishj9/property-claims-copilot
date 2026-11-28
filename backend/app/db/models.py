@@ -289,3 +289,99 @@ class WorkflowCheckpoint(Base):
     __table_args__ = (
         Index("ix_workflow_checkpoints_run", "tenant_id", "run_id", "step_index"),
     )
+
+
+# ==============================================================================
+# Gate 3: Partner Delegations, Access References, and A2A Inspection Tables
+# ==============================================================================
+
+class PartnerDelegation(Base):
+    __tablename__ = "partner_delegations"
+
+    delegation_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    claim_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    claim_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    partner_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    evidence_ids: Mapped[List[str]] = mapped_column(JSON, default=list, nullable=False)
+    status: Mapped[str] = mapped_column(String(32), default="active", nullable=False)  # active|completed|cancelled|expired
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    created_by: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=func.now())
+
+    __table_args__ = (
+        Index("ix_partner_delegations_lookup", "tenant_id", "claim_id", "partner_id"),
+    )
+
+
+class PartnerAccessRef(Base):
+    __tablename__ = "partner_access_refs"
+
+    access_ref: Mapped[str] = mapped_column(String(128), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    delegation_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    claim_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    evidence_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    partner_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    redeemed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=func.now())
+
+    __table_args__ = (
+        Index("ix_partner_access_refs_lookup", "tenant_id", "partner_id", "delegation_id"),
+    )
+
+
+class InspectionRequest(Base):
+    __tablename__ = "inspection_requests"
+
+    request_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    claim_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    claim_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    run_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    delegation_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    partner_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    partner_task_id: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    a2a_state: Mapped[str] = mapped_column(String(32), default="submitted", nullable=False)
+    instructions: Mapped[str] = mapped_column(Text, nullable=False)
+    timeout_seconds: Mapped[int] = mapped_column(Integer, default=120, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=func.now())
+
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "delegation_id", name="uq_tenant_delegation_request"),
+        Index("ix_inspection_requests_task", "tenant_id", "partner_id", "partner_task_id"),
+    )
+
+
+class InspectionReport(Base):
+    __tablename__ = "inspection_reports"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    tenant_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    claim_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    claim_version: Mapped[int] = mapped_column(Integer, nullable=False)
+    delegation_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    partner_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    partner_task_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    report_id: Mapped[str] = mapped_column(String(128), nullable=False)
+    revision: Mapped[int] = mapped_column(Integer, nullable=False)
+    report_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    observations: Mapped[List[Dict[str, Any]]] = mapped_column(JSON, default=list, nullable=False)
+    missing_information: Mapped[List[str]] = mapped_column(JSON, default=list, nullable=False)
+    limitations: Mapped[List[str]] = mapped_column(JSON, default=list, nullable=False)
+    is_late: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=func.now())
+
+    __table_args__ = (
+        UniqueConstraint(
+            "tenant_id",
+            "partner_id",
+            "partner_task_id",
+            "report_id",
+            "revision",
+            name="uq_a2a_report_dedup",
+        ),
+    )

@@ -584,6 +584,38 @@ def generate_typescript_client(spec: dict):
     OUTPUT_TS_PATH.write_text("\n".join(lines), encoding="utf-8")
     print(f"  [✓] Generated typed client written to {OUTPUT_TS_PATH.relative_to(REPO_ROOT)}")
 
+def validate_mcp_and_a2a_contracts():
+    mcp_path = REPO_ROOT / "specs" / "mcp-tools.json"
+    a2a_path = REPO_ROOT / "specs" / "a2a-partner-contract.json"
+
+    print("=== Validating specs/mcp-tools.json ===")
+    mcp_spec = json.loads(mcp_path.read_text(encoding="utf-8"))
+    assert mcp_spec.get("contractVersion") == "2.2.0", "Unexpected MCP contractVersion"
+    tools = mcp_spec.get("tools", [])
+    expected_tools = {
+        "get_policy_snapshot",
+        "search_policy_clauses",
+        "get_claim_evidence",
+        "screen_claim_fraud",
+    }
+    found_tools = {t["name"] for t in tools}
+    assert found_tools == expected_tools, f"MCP allowlist mismatch: {found_tools} != {expected_tools}"
+    for t in tools:
+        assert t["inputSchema"].get("additionalProperties") is False, f"{t['name']} inputSchema must forbid additionalProperties"
+        assert t["outputSchema"].get("additionalProperties") is False, f"{t['name']} outputSchema must forbid additionalProperties"
+    print(f"  [✓] All {len(expected_tools)} allowlisted MCP tools verified with strict schemas")
+
+    print("=== Validating specs/a2a-partner-contract.json ===")
+    a2a_spec = json.loads(a2a_path.read_text(encoding="utf-8"))
+    assert a2a_spec.get("contractVersion") == "2.2.0", "Unexpected A2A contractVersion"
+    assert a2a_spec.get("skill", {}).get("id") == "inspect_property_evidence"
+    assert a2a_spec["requestSchema"].get("additionalProperties") is False
+    assert a2a_spec["reportSchema"].get("additionalProperties") is False
+    assert a2a_spec["requestSchema"]["properties"]["schemaVersion"].get("const") == "2.2.0"
+    assert a2a_spec["reportSchema"]["properties"]["schemaVersion"].get("const") == "2.2.0"
+    print("  [✓] A2A partner contract (inspect_property_evidence, v2.2.0) verified")
+
+
 def main():
     if not SPEC_PATH.exists():
         print(f"Error: {SPEC_PATH} does not exist", file=sys.stderr)
@@ -591,6 +623,7 @@ def main():
 
     spec = simple_yaml_load(SPEC_PATH)
     validate_spec(spec)
+    validate_mcp_and_a2a_contracts()
     generate_typescript_client(spec)
     print("=== Contract Validation and Client Sync: SUCCESS ===")
 

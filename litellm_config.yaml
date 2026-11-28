@@ -1,0 +1,13 @@
+model_list:
+  - model_name: gemma4
+    litellm_params:
+      model: ollama/gemma4
+      api_base: http://host.docker.internal:11434
+
+  - model_name: bge-small-en-v1.5
+    litellm_params:
+      model: ollama/bge-small-en-v1.5
+      api_base: http://host.docker.internal:11434
+
+general_settings:
+  drop_params: true

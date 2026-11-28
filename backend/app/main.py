@@ -16,7 +16,10 @@ from app.api.v1.sessions import router as sessions_router
 from app.api.v1.evidence import router as evidence_router
 from app.api.v1.claims import router as claims_router
 from app.api.v1.adjuster import router as adjuster_router
+from app.api.v1.partner import router as partner_router
 from app.api.v1.devices_notifications import router as devices_notifications_router
+from app.mcp.server import router as mcp_router
+from app.a2a.mock_partner import router as a2a_mock_partner_router
 
 settings = get_settings()
 
@@ -98,4 +101,7 @@ app.include_router(sessions_router, prefix="/v1")
 app.include_router(evidence_router, prefix="/v1")
 app.include_router(claims_router, prefix="/v1")
 app.include_router(adjuster_router, prefix="/v1")
+app.include_router(partner_router, prefix="/v1")
 app.include_router(devices_notifications_router, prefix="/v1")
+app.include_router(mcp_router)
+app.include_router(a2a_mock_partner_router)

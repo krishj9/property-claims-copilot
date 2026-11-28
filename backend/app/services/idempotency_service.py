@@ -155,6 +155,17 @@ async def run(
         raise
 
 
+async def purge_expired_keys(
+    db: AsyncSession, retention_days: int = 30, now: Optional[datetime] = None
+) -> int:
+    """Purge idempotency keys older than retention_days (30d demo default).
+    Permanent session uniqueness on claims (UNIQUE(tenant_id, session_id)) remains enforced."""
+    cutoff = (now or datetime.now(timezone.utc)) - timedelta(days=retention_days)
+    res = await db.execute(delete(IdempotencyKey).where(IdempotencyKey.created_at < cutoff))
+    await db.commit()
+    return res.rowcount or 0
+
+
 class IdempotencyService:
     """Namespace wrapper so callers can write ``IdempotencyService.run(...)``."""
 
@@ -162,4 +173,5 @@ class IdempotencyService:
     acquire = staticmethod(acquire)
     release = staticmethod(release)
     run = staticmethod(run)
+    purge_expired_keys = staticmethod(purge_expired_keys)
     LEASE_SECONDS = LEASE_SECONDS

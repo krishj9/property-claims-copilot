@@ -20,8 +20,9 @@ class ClaimWorkflowState(BaseModel):
     fraud_assessment: Optional[Dict[str, Any]] = None
     customer_draft: Optional[Dict[str, Any]] = None
 
-    triage_route: str = "adjuster_review"  # adjuster_review | needs_info | human_fallback
+    triage_route: str = "adjuster_review"  # adjuster_review | needs_info | awaiting_partner | human_fallback
     triage_dimensions: Dict[str, Any] = Field(default_factory=dict)
+    inspection_report_ids: List[str] = Field(default_factory=list)
 
     errors: List[str] = Field(default_factory=list)
     retry_counts: Dict[str, int] = Field(default_factory=dict)

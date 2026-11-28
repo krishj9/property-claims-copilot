@@ -1,3 +1,11 @@
+export type OutboxStatus =
+  | 'pending'
+  | 'uploading'
+  | 'paused_auth'
+  | 'needs_attention'
+  | 'done'
+  | 'failed';
+
 export interface OutboxRow {
   id: number;
   account_id: string;
@@ -6,8 +14,10 @@ export interface OutboxRow {
   kind: 'evidence' | 'submit_claim';
   session_id: string;
   payload_json: string;
-  status: 'pending' | 'uploading' | 'done' | 'failed';
-  server_claim_id?: string;
+  status: OutboxStatus;
+  attempts?: number;
+  last_error_code?: string | null;
+  server_claim_id?: string | null;
   created_at: string;
 }
 
@@ -31,6 +41,8 @@ export async function getOutboxDb(): Promise<any> {
         session_id TEXT NOT NULL,
         payload_json TEXT NOT NULL,
         status TEXT NOT NULL DEFAULT 'pending',
+        attempts INTEGER NOT NULL DEFAULT 0,
+        last_error_code TEXT,
         server_claim_id TEXT,
         created_at TEXT NOT NULL
       );
@@ -83,7 +95,7 @@ export async function getOutboxItem(id: number): Promise<OutboxRow | null> {
 
 export async function updateOutboxItemStatus(
   id: number,
-  status: 'pending' | 'uploading' | 'done' | 'failed',
+  status: OutboxStatus,
   serverClaimId?: string
 ): Promise<void> {
   const db = await getOutboxDb();
@@ -91,6 +103,24 @@ export async function updateOutboxItemStatus(
     `UPDATE outbox_items SET status = ?, server_claim_id = ? WHERE id = ?;`,
     [status, serverClaimId || null, id]
   );
+}
+
+export async function recordOutboxFailure(
+  id: number,
+  status: OutboxStatus,
+  attempts: number,
+  errorCode?: string
+): Promise<void> {
+  const db = await getOutboxDb();
+  try {
+    await db.runAsync(
+      `UPDATE outbox_items SET status = ?, attempts = ?, last_error_code = ? WHERE id = ?;`,
+      [status, attempts, errorCode || null, id]
+    );
+  } catch {
+    // Backwards-compatible fallback for older test schemas without attempts column
+    await updateOutboxItemStatus(id, status);
+  }
 }
 
 export async function markOutboxItemCompleted(

@@ -1,0 +1,15 @@
+{
+  "registryVersion": "2.2.0",
+  "partners": [
+    {
+      "partner_id": "partner_acme_inspect",
+      "display_name": "Acme Property Inspection AI (Simulated)",
+      "allowed_tenants": ["carrier_a", "carrier_b"],
+      "base_url": "http://test/a2a-mock",
+      "agent_card_path": "/.well-known/agent.json",
+      "rpc_path": "/rpc",
+      "allowed_skills": ["inspect_property_evidence"],
+      "timeout_seconds": 120
+    }
+  ]
+}

@@ -2,11 +2,23 @@ import { apiClient, getCurrentAccount } from '../api/client';
 import {
   getAccountOutboxItems,
   updateOutboxItemStatus,
+  recordOutboxFailure,
   markOutboxItemCompleted,
   OutboxRow,
 } from './db';
 
-class OutboxDispatcher {
+export const MAX_OUTBOX_ATTEMPTS = 5;
+
+export function computeBackoffMs(attempt: number, retryAfterSec?: number): number {
+  if (retryAfterSec && retryAfterSec > 0) {
+    return Math.min(retryAfterSec * 1000, 30000);
+  }
+  const base = Math.min(1000 * Math.pow(2, Math.max(0, attempt - 1)), 30000);
+  const jitter = Math.floor(Math.random() * 250);
+  return Math.min(base + jitter, 30000);
+}
+
+export class OutboxDispatcher {
   private isRunning: boolean = false;
   private currentAccountId: string | null = null;
   private sleepTimer: any = null;
@@ -59,7 +71,11 @@ class OutboxDispatcher {
           if (!this.isRunning || this.currentAccountId !== account.actorId) {
             break;
           }
-          await this.processItem(item, account.actorId);
+          const delayMs = await this.processItem(item, account.actorId);
+          if (delayMs > 0) {
+            const ok = await this.sleep(delayMs);
+            if (!ok) break;
+          }
         }
       }
     } finally {
@@ -67,50 +83,110 @@ class OutboxDispatcher {
     }
   }
 
-  private async processItem(item: OutboxRow, actorId: string) {
+  /**
+   * Process a single outbox item. Returns backoff delay in ms (>0 when retryable),
+   * or 0 when terminal/completed/paused. Injectable `client` enables deterministic fault-injection tests.
+   */
+  async processItem(
+    item: OutboxRow,
+    actorId: string,
+    client: typeof apiClient = apiClient,
+    maxAttempts: number = MAX_OUTBOX_ATTEMPTS
+  ): Promise<number> {
+    const account = await getCurrentAccount();
+    if (!account || account.actorId !== actorId || item.account_id !== actorId) {
+      return 0;
+    }
+
+    const nextAttempt = (item.attempts ?? 0) + 1;
+
     try {
       await updateOutboxItemStatus(item.id, 'uploading');
 
       if (item.kind === 'submit_claim') {
         const payload = JSON.parse(item.payload_json);
 
-        // Evidence-first verification: Check if session has required evidence accepted
+        // Evidence-first verification: check required evidence acceptance before submit
         if (payload.sessionId) {
           try {
-            const session = await apiClient.getSession(payload.sessionId);
-            // If required slots are defined and not yet fulfilled on server, wait briefly
+            const session = await client.getSession(payload.sessionId);
             if (session.requiredEvidenceIds && session.requiredEvidenceIds.length > 0) {
               payload.evidenceIds = session.requiredEvidenceIds;
             }
-          } catch {
-            // If offline, continue with payload as captured
+          } catch (sessErr: any) {
+            if (sessErr?.status === 401) throw sessErr;
+            // Offline: proceed with captured manifest
           }
         }
 
-        const claim = await apiClient.submitClaim(payload, item.idempotency_key);
-        // Atomically update outbox status to done and persist id mapping in a single SQLite transaction
+        const claim = await client.submitClaim(payload, item.idempotency_key);
         await markOutboxItemCompleted(item.id, claim.claimId, item.idempotency_key, actorId);
       }
+      return 0;
     } catch (err: any) {
-      if (!this.isRunning || this.currentAccountId !== actorId) {
-        return;
+      // Re-check account isolation before mutating state after async network call
+      const currentAfter = await getCurrentAccount();
+      if (!currentAfter || currentAfter.actorId !== actorId) {
+        return 0;
       }
 
-      // Check if retryable (SUBMISSION_IN_PROGRESS or 429/503)
+      const status = err?.status;
+      const code = err?.code || 'UNKNOWN_ERROR';
+
+      // 1. 401 pauses queue for re-authentication (never loses drafts)
+      if (status === 401) {
+        await recordOutboxFailure(item.id, 'paused_auth', nextAttempt, 'UNAUTHORIZED');
+        this.stop();
+        return 0;
+      }
+
+      // 2. Lost-ACK reconciliation on network timeout / 5xx: check GET /v1/claims?sessionId=...
+      if (!status || status >= 500) {
+        try {
+          const payload = JSON.parse(item.payload_json);
+          if (payload.sessionId) {
+            const found = await client.listClaims(undefined, 10, payload.sessionId);
+            if (found?.items && found.items.length > 0) {
+              await markOutboxItemCompleted(
+                item.id,
+                found.items[0].claimId,
+                item.idempotency_key,
+                actorId
+              );
+              return 0;
+            }
+          }
+        } catch {
+          // Reconciliation failed; fall through to bounded retry
+        }
+      }
+
+      // 3. 409 IDEMPOTENCY_CONFLICT is terminal (requires repair)
+      if (status === 409 && code === 'IDEMPOTENCY_CONFLICT') {
+        await recordOutboxFailure(item.id, 'failed', nextAttempt, code);
+        return 0;
+      }
+
+      // 4. Retryable: 409 SUBMISSION_IN_PROGRESS, 429, 5xx, or network error
       const isRetryable =
-        err?.code === 'SUBMISSION_IN_PROGRESS' ||
-        err?.status === 409 ||
-        err?.status === 429 ||
-        err?.status === 503;
+        code === 'SUBMISSION_IN_PROGRESS' ||
+        status === 429 ||
+        !status ||
+        status >= 500;
 
       if (isRetryable) {
-        await updateOutboxItemStatus(item.id, 'pending');
-        const retryAfterMs = err?.retryAfter ? Number(err.retryAfter) * 1000 : 2000;
-        await this.sleep(Math.min(retryAfterMs, 30000));
-      } else {
-        // Permanent rejection / needs user review
-        await updateOutboxItemStatus(item.id, 'failed');
+        if (nextAttempt >= maxAttempts) {
+          // Retry exhaustion -> needs_attention (never irreversible loss)
+          await recordOutboxFailure(item.id, 'needs_attention', nextAttempt, code);
+          return 0;
+        }
+        await recordOutboxFailure(item.id, 'pending', nextAttempt, code);
+        return computeBackoffMs(nextAttempt, err?.retryAfter ? Number(err.retryAfter) : undefined);
       }
+
+      // 5. Validation / permission / rejected required evidence -> terminal failed (needs repair)
+      await recordOutboxFailure(item.id, 'failed', nextAttempt, code);
+      return 0;
     }
   }
 }

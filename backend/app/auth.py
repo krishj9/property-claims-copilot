@@ -113,3 +113,16 @@ async def require_adjuster(
             detail="Adjuster role required for this action",
         )
     return ctx
+
+
+async def require_partner(
+    ctx: TenantContext = Depends(get_current_tenant_context),
+) -> TenantContext:
+    if ctx.role != "partner":
+        raise ProblemException(
+            status=403,
+            code="FORBIDDEN",
+            title="Forbidden",
+            detail="Partner role required for this action",
+        )
+    return ctx
