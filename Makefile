@@ -1,4 +1,4 @@
-.PHONY: all validate-contracts test-backend test-mobile test eval-rag eval-fraud test-gate2 test-mcp test-a2a test-gate3 eval-100 security-preflight test-gate4 dev clean
+.PHONY: all validate-contracts test-backend test-mobile test eval-rag eval-fraud test-gate2 test-mcp test-a2a test-gate3 eval-100 security-preflight test-gate4 dev dev-local-ai dev-docker-ai index-corpus clean
 
 PYTHON ?= ./backend/.venv/bin/python
 
@@ -41,6 +41,15 @@ test-gate4: test-gate3 eval-100 security-preflight
 
 dev:
 	docker compose up -d
+
+index-corpus:
+	cd backend && uv run alembic upgrade head && LLM_PROVIDER=ollama LLM_BASE_URL=http://localhost:11434 EMBEDDING_MODEL=qllama/bge-small-en-v1.5 uv run python scripts/index_policy_corpus.py
+
+dev-local-ai:
+	cd backend && uv run alembic upgrade head && LLM_PROVIDER=ollama LLM_BASE_URL=http://localhost:11434 LLM_MODEL=gemma4 EMBEDDING_MODEL=qllama/bge-small-en-v1.5 LLM_TIMEOUT_SECONDS=90 uv run uvicorn app.main:app --reload --port 8080
+
+dev-docker-ai:
+	docker compose -f docker-compose.yml -f docker-compose.local-ai.yml up -d --build
 
 clean:
 	docker compose down -v

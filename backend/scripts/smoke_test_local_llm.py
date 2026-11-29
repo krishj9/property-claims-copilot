@@ -25,9 +25,9 @@ async def main():
     provider_mode = os.environ.get("LLM_PROVIDER", "ollama")
     base_url = os.environ.get("LLM_BASE_URL", "http://localhost:11434")
     llm_model = os.environ.get("LLM_MODEL", "gemma4")
-    embed_model = os.environ.get("EMBEDDING_MODEL", "bge-small-en-v1.5")
+    embed_model = os.environ.get("EMBEDDING_MODEL", "qllama/bge-small-en-v1.5")
 
-    print(f"Testing ModelProvider(mode={provider_mode}, base_url={base_url}, model={llm_model})")
+    print(f"Testing ModelProvider(mode={provider_mode}, base_url={base_url}, model={llm_model}, embed={embed_model})")
     provider = ModelProvider(
         mode=provider_mode,
         base_url=base_url,
@@ -39,6 +39,10 @@ async def main():
     sample_fnol = "Basement drain backed up during a storm and damaged our carpet."
     guard = GuardrailService.scan_untrusted_input(sample_fnol)
     print(f"Guardrail safe={guard.safe}, flags={guard.risk_flags}")
+
+    t_emb = time.time()
+    vec = await provider.aget_embedding(sample_fnol)
+    print(f"Embedding ({time.time() - t_emb:.2f}s): dim={len(vec)}, first3={vec[:3]}")
 
     t0 = time.time()
     result, usage = await provider.agenerate_chat(

@@ -28,6 +28,12 @@ def _strip_json_fences(raw: str) -> str:
     if text.startswith("```"):
         text = re.sub(r"^```(?:json)?\s*", "", text)
         text = re.sub(r"\s*```$", "", text)
+    text = text.strip()
+    if text and not text.startswith("{") and "{" in text and "}" in text:
+        start = text.find("{")
+        end = text.rfind("}")
+        if start < end:
+            text = text[start : end + 1]
     return text.strip()
 
 
@@ -210,14 +216,44 @@ class ModelProvider:
                     headers=self._headers(),
                     json=payload,
                 )
-                resp.raise_for_status()
-                data = resp.json()
-
-            content = data["choices"][0]["message"]["content"]
-            raw_usage = data.get("usage") or {}
-            prompt_toks = int(raw_usage.get("prompt_tokens", 0))
-            comp_toks = int(raw_usage.get("completion_tokens", 0))
-            total_toks = int(raw_usage.get("total_tokens", prompt_toks + comp_toks))
+                if resp.status_code in {400, 501} and "response_format" in payload:
+                    # Some local runners (e.g. Ollama gemma4) return 501 "structured output is unavailable"
+                    # when response_format is set; retry relying on prompt + Pydantic JSON validation.
+                    fallback_payload = {k: v for k, v in payload.items() if k != "response_format"}
+                    resp = await client.post(
+                        f"{self.base_url}/v1/chat/completions",
+                        headers=self._headers(),
+                        json=fallback_payload,
+                    )
+                if resp.status_code == 404 and self.mode == "ollama":
+                    native_payload: Dict[str, Any] = {
+                        "model": self.llm_model,
+                        "stream": False,
+                        "options": {"temperature": temperature},
+                        "messages": [
+                            {"role": "system", "content": system_prompt},
+                            {"role": "user", "content": user_prompt},
+                        ],
+                    }
+                    resp = await client.post(
+                        f"{self.base_url}/api/chat",
+                        headers=self._headers(),
+                        json=native_payload,
+                    )
+                    resp.raise_for_status()
+                    data = resp.json()
+                    content = data["message"]["content"]
+                    prompt_toks = int(data.get("prompt_eval_count", 0))
+                    comp_toks = int(data.get("eval_count", 0))
+                    total_toks = prompt_toks + comp_toks
+                else:
+                    resp.raise_for_status()
+                    data = resp.json()
+                    content = data["choices"][0]["message"]["content"]
+                    raw_usage = data.get("usage") or {}
+                    prompt_toks = int(raw_usage.get("prompt_tokens", 0))
+                    comp_toks = int(raw_usage.get("completion_tokens", 0))
+                    total_toks = int(raw_usage.get("total_tokens", prompt_toks + comp_toks))
 
             # Local Ollama costs $0.00; LiteLLM can return x-litellm-response-cost header
             cost_header = resp.headers.get("x-litellm-response-cost")

@@ -5,7 +5,7 @@
 1. **Pull right-sized local models in Ollama**:
    ```bash
    ollama pull gemma4
-   ollama pull bge-small-en-v1.5
+   ollama pull qllama/bge-small-en-v1.5
    ```
 2. **Start Core Stack + LiteLLM Gateway**:
    ```bash
